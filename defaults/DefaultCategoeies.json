@@ -1,0 +1,62 @@
+[
+  {
+    "category_id": "groceries",
+    "label": "Essential Food",
+    "title": "Groceries & Pantry",
+    "description": "Home cooking and supermarket staples — predictable spending that protects cash flow."
+  },
+  {
+    "category_id": "dining_out",
+    "label": "Discretionary",
+    "title": "Dining Out & Coffee",
+    "description": "Restaurants, takeout, and cafes — the fastest lever to reclaim lost savings."
+  },
+  {
+    "category_id": "transportation",
+    "label": "Mobility",
+    "title": "Transportation & Fuel",
+    "description": "Gas, transit passes, rideshares, and routine vehicle upkeep."
+  },
+  {
+    "category_id": "healthcare",
+    "label": "Wellness",
+    "title": "Healthcare & Pharmacy",
+    "description": "Co-pays, prescriptions, and preventive health expenses."
+  },
+  {
+    "category_id": "entertainment",
+    "label": "Lifestyle",
+    "title": "Entertainment & Leisure",
+    "description": "Streaming, events, hobbies, and weekend activities."
+  },
+  {
+    "category_id": "shopping",
+    "label": "Retail",
+    "title": "Shopping & Apparel",
+    "description": "Clothing, electronics, and non-essential retail purchases."
+  },
+  {
+    "category_id": "travel",
+    "label": "Travel",
+    "title": "Travel & Lodging",
+    "description": "Flights, hotels, and vacation spending."
+  },
+  {
+    "category_id": "personal_care",
+    "label": "Self Care",
+    "title": "Personal Care & Fitness",
+    "description": "Haircuts, skincare, and wellness services."
+  },
+  {
+    "category_id": "education",
+    "label": "Growth",
+    "title": "Education & Books",
+    "description": "Courses, certifications, and learning materials."
+  },
+  {
+    "category_id": "emergency_buffer",
+    "label": "Safety Net",
+    "title": "Unexpected & Buffer",
+    "description": "Miscellaneous expenses cushioned to prevent dipping into saving goals."
+  }
+]

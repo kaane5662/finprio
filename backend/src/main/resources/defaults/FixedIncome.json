@@ -1,0 +1,37 @@
+[
+  {
+    "income_id": "primary_salary",
+    "label": "Primary Paycheck",
+    "title": "Full-Time Salary (Net)",
+    "description": "Recurring take-home pay after taxes and payroll deductions.",
+    "suggested_amount": 5200.00
+  },
+  {
+    "income_id": "freelance_consulting",
+    "label": "Side Stream",
+    "title": "Freelance & Consulting",
+    "description": "Predictable retainer or contract income.",
+    "suggested_amount": 800.00
+  },
+  {
+    "income_id": "dividend_interest",
+    "label": "Passive Yield",
+    "title": "Dividends & High-Yield Interest",
+    "description": "Monthly investment distributions and cash-sweep yield.",
+    "suggested_amount": 150.00
+  },
+  {
+    "income_id": "rental_income",
+    "label": "Property",
+    "title": "Rental Income",
+    "description": "Net monthly rental cash flow from property.",
+    "suggested_amount": 1100.00
+  },
+  {
+    "income_id": "stipend_allowance",
+    "label": "Stipend",
+    "title": "Stipend / Housing Allowance",
+    "description": "Regular employer or academic stipend.",
+    "suggested_amount": 500.00
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "expense_id": "rent_mortgage",
+    "label": "Housing",
+    "title": "Rent / Mortgage",
+    "description": "Primary monthly housing payment to lock in shelter stability first.",
+    "suggested_amount": 1650.00
+  },
+  {
+    "expense_id": "utilities_electric_water",
+    "label": "Utilities",
+    "title": "Electricity, Water & Gas",
+    "description": "Essential recurring household utility bills.",
+    "suggested_amount": 180.00
+  },
+  {
+    "expense_id": "internet_mobile",
+    "label": "Connectivity",
+    "title": "Internet & Mobile Plan",
+    "description": "Fixed monthly broadband and wireless phone service.",
+    "suggested_amount": 115.00
+  },
+  {
+    "expense_id": "health_auto_insurance",
+    "label": "Insurance",
+    "title": "Health & Auto Insurance",
+    "description": "Risk-protection premiums that shield savings from unexpected shocks.",
+    "suggested_amount": 240.00
+  },
+  {
+    "expense_id": "debt_loan_payment",
+    "label": "Debt Service",
+    "title": "Student / Auto Loan Minimum",
+    "description": "Contractual monthly principal and interest obligation.",
+    "suggested_amount": 320.00
+  },
+  {
+    "expense_id": "subscriptions_core",
+    "label": "Subscriptions",
+    "title": "Core Memberships & Software",
+    "description": "Recurring digital or gym memberships audited for waste.",
+    "suggested_amount": 45.00
+  }
+]
