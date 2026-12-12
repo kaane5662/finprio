@@ -9,3 +9,4 @@ Welcome to **FinPrio**, a fintech expense tracking, behavioral budgeting, and sa
 - [REST API Reference](./API.md) — Complete specification of `/Auth`, `/Plaid`, `/Category`, `/SavingGoal`, `/Info`, `/Accounts`, `/Transactions`, `/FixedIncome`, `/FixedExpense`, and `/Defaults`.
 - [Frontend Modularity & Theme Guide](./FRONTEND_THEMING.md) — How to edit the Deep Navy, Slate, and Gold theme (`src/config/theme.ts`), modular components, and behavioral nudge UX.
 - [Local Setup & Verification](./SETUP.md) — Environment variables, PostgreSQL setup, backend & frontend run commands, and demo credentials.
+- [Appendix: Who Did What](./APPENDIX.md) — Each team member's role and contributions.
