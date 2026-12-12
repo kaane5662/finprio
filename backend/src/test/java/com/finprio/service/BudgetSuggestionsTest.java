@@ -104,6 +104,8 @@ public class BudgetSuggestionsTest {
         SavingGoalDtos.BudgetCutSuggestion s = goalService.buildSuggestions(cats, 1200, 100, 12).get(0);
         assertEquals(140.0, s.getSuggestedMonthlyCut(), 0.001);
         assertEquals(7, s.getMonthsSaved());
+        assertTrue(s.getNudgeMessage().endsWith("for this goal. You'd reach this goal 7 months sooner."),
+                s.getNudgeMessage());
     }
 
     // --- average monthly spending ---

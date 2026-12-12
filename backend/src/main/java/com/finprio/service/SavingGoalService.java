@@ -262,27 +262,27 @@ public class SavingGoalService {
                 monthsSaved = (int) Math.max(0L, oldMonths - newMonths);
             }
             String sooner = monthsSaved > 0
-                    ? String.format(" and reach this goal %d month%s sooner", monthsSaved, monthsSaved == 1 ? "" : "s")
+                    ? String.format(" You'd reach this goal %d month%s sooner.", monthsSaved, monthsSaved == 1 ? "" : "s")
                     : "";
 
             String nudge;
             if (sc.isProtected) {
                 nudge = String.format("%s is one of your top priorities, so we only suggest bringing it back to your "
-                                + "$%.2f/mo budget (it averages $%.2f/mo). That frees $%.2f/mo%s.",
+                                + "$%.2f/mo budget (it averages $%.2f/mo). That frees $%.2f/mo.%s",
                         c.getTitle(), c.getBudget(), avg, suggestedCut, sooner);
             } else if (c.getPriority() == null) {
                 nudge = String.format("%s averages $%.2f/mo with no budget or priority set. Trimming $%.2f/mo "
-                                + "would free that money for this goal%s.",
+                                + "would free that money for this goal.%s",
                         c.getTitle(), avg, suggestedCut, sooner);
             } else if (sc.overspend > 0 && suggestedCut <= sc.overspend + 0.005) {
-                nudge = String.format("Bring %s back to your $%.2f/mo budget (it averages $%.2f/mo) to free $%.2f/mo%s.",
+                nudge = String.format("Bring %s back to your $%.2f/mo budget (it averages $%.2f/mo) to free $%.2f/mo.%s",
                         c.getTitle(), c.getBudget(), avg, suggestedCut, sooner);
             } else if (hasTiers) {
                 nudge = String.format("You ranked %s as a lower priority (#%d). Trimming it %d%% ($%.2f/mo of $%.2f/mo) "
-                                + "frees money for this goal%s.",
+                                + "frees money for this goal.%s",
                         c.getTitle(), c.getPriority(), Math.round(suggestedCut / avg * 100), suggestedCut, avg, sooner);
             } else {
-                nudge = String.format("Trimming %s by %d%% ($%.2f/mo of $%.2f/mo) frees money for this goal%s. "
+                nudge = String.format("Trimming %s by %d%% ($%.2f/mo of $%.2f/mo) frees money for this goal.%s "
                                 + "Rank your categories to get suggestions that protect what matters most to you.",
                         c.getTitle(), Math.round(suggestedCut / avg * 100), suggestedCut, avg, sooner);
             }
