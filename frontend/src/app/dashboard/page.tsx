@@ -10,6 +10,7 @@ import { SpendingTimeSeriesChart } from "@/components/dashboard/SpendingTimeSeri
 import { CategoryPieChart } from "@/components/dashboard/CategoryPieChart";
 import { BudgetVsSpendingBars } from "@/components/dashboard/BudgetVsSpendingBars";
 import { PlaidImportModal } from "@/components/dashboard/PlaidImportModal";
+import { useTransactionsSynced } from "@/lib/plaidSync";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
@@ -51,6 +52,10 @@ export default function DashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, []);
+
+  useTransactionsSynced((r) => {
+    if (r.importedTransactions > 0) loadDashboard();
+  });
 
   return (
     <AppShell

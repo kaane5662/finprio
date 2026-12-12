@@ -14,6 +14,7 @@ Proxied via Next.js: `/api/backend/*`
 - `POST /Plaid/import/auth` (`@RequireAuth`) — Generate Plaid Link token & OAuth URL with Base64 `user_id` in `state`.
 - `GET /Plaid/import/callback` — Exchange `public_token`, save `BankAccount`, import last 1–2 months of transactions, run OpenAI/heuristic analysis for fixed expenses & saving goal suggestions.
 - `GET /Plaid/import` (`@RequireAuth`) — Fetch transactions for a set period via `startDate` & `endDate` (`YYYY-MM-DD`), `daysBack`, `monthsBack`, or incremental since the user's latest `created_at`.
+- `POST /Plaid/sync` (`@RequireAuth`) — Import transactions posted since the date of the user's latest Plaid transaction (last 2 months if none). Runs at most once an hour per user; `?force=true` runs it anyway. Returns `status` (`SYNCED`, `SKIPPED_RECENT` or `NO_ACCOUNTS`), `syncedFrom`, `importedTransactions`, `lastSyncedAt` and `nextAutoSyncAt`. The frontend calls it on page load and from the header's Sync button.
 
 ## `/Accounts`
 - `GET /Accounts` (`@RequireAuth`) — List connected bank accounts.

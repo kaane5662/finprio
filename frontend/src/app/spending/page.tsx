@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { useTransactionsSynced } from "@/lib/plaidSync";
 import { CategoryPieChart } from "@/components/dashboard/CategoryPieChart";
 import { BudgetVsSpendingBars } from "@/components/dashboard/BudgetVsSpendingBars";
 import { TransactionsTable } from "@/components/transactions/TransactionsTable";
@@ -64,6 +65,13 @@ export default function SpendingPage() {
   useEffect(() => {
     loadCharts();
   }, []);
+
+  useTransactionsSynced((r) => {
+    if (r.importedTransactions > 0) {
+      loadCharts();
+      loadTransactions(page, q, categoryId);
+    }
+  });
 
   useEffect(() => {
     loadTransactions(page, q, categoryId);

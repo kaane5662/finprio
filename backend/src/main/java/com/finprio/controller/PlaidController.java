@@ -41,6 +41,18 @@ public class PlaidController {
         return ResponseEntity.ok(plaidService.handleCallback(state, publicToken, institution, currentUser));
     }
 
+    /**
+     * Imports transactions posted since the latest Plaid transaction. Runs at most once an hour;
+     * pass {@code force=true} to run it anyway.
+     */
+    @PostMapping("/sync")
+    @RequireAuth
+    public ResponseEntity<PlaidDtos.PlaidSyncResult> sync(
+            @CurrentUser User user,
+            @RequestParam(defaultValue = "false") boolean force) {
+        return ResponseEntity.ok(plaidService.syncSinceLastImport(user, force));
+    }
+
     @GetMapping("/import")
     @RequireAuth
     public ResponseEntity<PlaidDtos.PlaidImportResult> importLatest(

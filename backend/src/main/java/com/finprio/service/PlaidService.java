@@ -17,16 +17,26 @@ import org.springframework.web.server.ResponseStatusException;
 
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 
 
 @Service
 public class PlaidService {
+
+    /** Automatic syncs (on page load) run at most this often; a forced sync ignores it. */
+    static final Duration AUTO_SYNC_INTERVAL = Duration.ofHours(1);
+    /** How far back to look when the user has no Plaid transactions yet. */
+    static final int FIRST_SYNC_MONTHS = 2;
+
+    /** One lock per user so overlapping page loads don't import the same transactions twice. */
+    private final ConcurrentHashMap<Long, Object> syncLocks = new ConcurrentHashMap<Long, Object>();
 
     private final BankAccountRepository bankAccountRepository;
     private final TransactionRepository transactionRepository;
@@ -223,6 +233,59 @@ public class PlaidService {
     }
 
 
+
+    /**
+     * Imports transactions posted since the user's most recent Plaid transaction, at most once per
+     * {@link #AUTO_SYNC_INTERVAL} unless {@code force} is set. The window starts on the date of that
+     * transaction, not the day after: Plaid dates have no time, so later transactions from the same
+     * day would otherwise be missed. Already-imported transactions are skipped by their Plaid id.
+     * Users without a previous Plaid transaction get the last {@link #FIRST_SYNC_MONTHS} months.
+     */
+    public PlaidDtos.PlaidSyncResult syncSinceLastImport(User user, boolean force) {
+        Object lock = syncLocks.computeIfAbsent(user.getId(), id -> new Object());
+        synchronized (lock) {
+            PlaidDtos.PlaidSyncResult res = new PlaidDtos.PlaidSyncResult();
+            List<BankAccount> accounts = bankAccountRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
+            if (accounts.isEmpty()) {
+                res.setStatus(PlaidDtos.PlaidSyncResult.NO_ACCOUNTS);
+                res.setMessage("Connect a bank account to sync transactions.");
+                return res;
+            }
+
+            Instant lastSynced = null;
+            for (BankAccount acc : accounts) {
+                Instant t = acc.getLastSyncedAt();
+                if (t != null && (lastSynced == null || t.isAfter(lastSynced))) lastSynced = t;
+            }
+            Instant now = Instant.now();
+            if (!force && lastSynced != null && lastSynced.plus(AUTO_SYNC_INTERVAL).isAfter(now)) {
+                res.setStatus(PlaidDtos.PlaidSyncResult.SKIPPED_RECENT);
+                res.setLastSyncedAt(lastSynced);
+                res.setNextAutoSyncAt(lastSynced.plus(AUTO_SYNC_INTERVAL));
+                res.setMessage("Transactions were synced less than an hour ago.");
+                return res;
+            }
+
+            LocalDate today = LocalDate.now();
+            LocalDate since = transactionRepository
+                    .findFirstByUserIdAndPlaidTransactionIdIsNotNullOrderByTransactionDateDesc(user.getId())
+                    .map(Transaction::getTransactionDate)
+                    .orElse(today.minusMonths(FIRST_SYNC_MONTHS));
+            if (since.isAfter(today)) since = today;
+
+            PlaidDtos.PlaidImportResult imported = importForPeriod(user, null, null, since, today);
+            res.setStatus(PlaidDtos.PlaidSyncResult.SYNCED);
+            res.setSyncedFrom(since.toString());
+            res.setImportedTransactions(imported.getImportedTransactions());
+            res.setLastSyncedAt(now);
+            res.setNextAutoSyncAt(now.plus(AUTO_SYNC_INTERVAL));
+            res.setImport(imported);
+            res.setMessage(imported.getImportedTransactions() == 0
+                    ? "You're up to date. No new transactions since " + since + "."
+                    : String.format("Imported %d new transaction(s) since %s.", imported.getImportedTransactions(), since));
+            return res;
+        }
+    }
 
     @Transactional
     public PlaidDtos.PlaidImportResult importIncremental(User user, Integer monthsBack) {
