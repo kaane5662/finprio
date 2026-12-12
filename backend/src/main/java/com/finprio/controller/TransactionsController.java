@@ -51,6 +51,15 @@ public class TransactionsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(transactionService.create(user, req));
     }
 
+    @PutMapping("/{id}")
+    @RequireAuth
+    public ResponseEntity<TransactionDtos.TransactionResponse> updateCategory(
+            @CurrentUser User user,
+            @PathVariable Long id,
+            @RequestBody TransactionDtos.UpdateTransactionCategoryRequest req) {
+        return ResponseEntity.ok(transactionService.updateCategory(user, id, req));
+    }
+
     @DeleteMapping("/{id}")
     @RequireAuth
     public ResponseEntity<Map<String, String>> delete(@CurrentUser User user, @PathVariable Long id) {

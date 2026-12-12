@@ -34,6 +34,14 @@ public class TransactionDtos {
         public void setIsFixedExpense(Boolean fixedExpense) { isFixedExpense = fixedExpense; }
     }
 
+    public static class UpdateTransactionCategoryRequest {
+        /** Catalog category_id to assign, or "uncategorized" / blank to clear it. */
+        private String categoryId;
+
+        public String getCategoryId() { return categoryId; }
+        public void setCategoryId(String categoryId) { this.categoryId = categoryId; }
+    }
+
     public static class TransactionResponse {
         private Long id;
         private Long userId;

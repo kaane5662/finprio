@@ -163,13 +163,18 @@ export default function SavingGoalDetailPage() {
                   Surplus Recovery Nudges — Cut Leaks to Reach Your Goal Sooner
                 </CardTitle>
                 <CardDescription>
-                  Redirecting overspend in high-drift categories immediately pulls your completion date forward.
+                  Based on your category priorities: we suggest cutting what matters least to you first, and only
+                  bring your top priorities back to their own budgets.{" "}
+                  <Link href="/categories" className="text-gold-400 underline-offset-2 hover:underline">
+                    Change priorities
+                  </Link>
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 {detail.suggestions.length === 0 ? (
                   <p className="text-xs text-slatevault-400">
-                    No category overspend detected right now — keep guarding your existing limits!
+                    No cuts to suggest right now. Your top-priority categories are within budget, and there is no
+                    other spending large enough to trim.
                   </p>
                 ) : (
                   detail.suggestions.map((s) => (
@@ -181,6 +186,7 @@ export default function SavingGoalDetailPage() {
                         <div className="flex items-center gap-2">
                           <TrendingUp className="h-4 w-4 text-gold-400" />
                           <span className="text-sm font-semibold text-white">{s.categoryTitle}</span>
+                          {s.priority != null && <Badge variant="slate">Priority #{s.priority}</Badge>}
                           {s.budget > 0 && s.currentMonthlySpend > s.budget && (
                             <Badge variant="danger">
                               <AlertTriangle className="h-3 w-3" />

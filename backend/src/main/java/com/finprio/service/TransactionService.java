@@ -102,6 +102,31 @@ public class TransactionService {
     }
 
     @Transactional
+    public TransactionDtos.TransactionResponse updateCategory(User user, Long id,
+                                                              TransactionDtos.UpdateTransactionCategoryRequest req) {
+        Transaction t = transactionRepository.findByIdAndUserId(id, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found"));
+
+        String categoryId = req.getCategoryId() != null ? req.getCategoryId().trim() : "";
+        if (categoryId.isEmpty() || "uncategorized".equalsIgnoreCase(categoryId)) {
+            t.setCategory(null);
+            t.setUserCategory(null);
+        } else {
+            Category cat = categoryRepository.findByCategoryId(categoryId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+            boolean someoneElsesCustom = Boolean.TRUE.equals(cat.getIsCustom())
+                    && cat.getCreatedByUser() != null
+                    && !cat.getCreatedByUser().getId().equals(user.getId());
+            if (someoneElsesCustom) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
+            }
+            t.setCategory(cat);
+            t.setUserCategory(userCategoryRepository.findByUserIdAndCategoryId(user.getId(), cat.getId()).orElse(null));
+        }
+        return TransactionDtos.TransactionResponse.from(transactionRepository.save(t));
+    }
+
+    @Transactional
     public void delete(User user, Long id) {
         Transaction t = transactionRepository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found"));

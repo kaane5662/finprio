@@ -123,9 +123,12 @@ public class SavingGoalDtos {
         private double suggestedMonthlyCut;
         private int monthsSaved;
         private String nudgeMessage;
+        private Integer priority;
 
         public BudgetCutSuggestion(String categoryId, String categoryTitle, double currentMonthlySpend,
-                                   double budget, double suggestedMonthlyCut, int monthsSaved, String nudgeMessage) {
+                                   double budget, double suggestedMonthlyCut, int monthsSaved, String nudgeMessage,
+                                   Integer priority) {
+            this.priority = priority;
             this.categoryId = categoryId;
             this.categoryTitle = categoryTitle;
             this.currentMonthlySpend = currentMonthlySpend;
@@ -142,6 +145,8 @@ public class SavingGoalDtos {
         public double getSuggestedMonthlyCut() { return suggestedMonthlyCut; }
         public int getMonthsSaved() { return monthsSaved; }
         public String getNudgeMessage() { return nudgeMessage; }
+        /** The user's importance ranking for the category (1 = most important); null if unranked. */
+        public Integer getPriority() { return priority; }
     }
 
     public static class GoalOnTrackResponse {

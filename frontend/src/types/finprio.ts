@@ -93,6 +93,8 @@ export interface BudgetCutSuggestion {
   suggestedMonthlyCut: number;
   monthsSaved: number;
   nudgeMessage: string;
+  /** The user's ranking for this category (1 = most important); null when unranked. */
+  priority: number | null;
 }
 
 export interface GoalOnTrackDetail {
@@ -115,6 +117,8 @@ export interface OverviewInfo {
   totalFixedExpenses: number;
   totalCategorySpending: number;
   totalCategoryBudget: number;
+  /** Average monthly category spending over recent history; approximateSavings is based on this. */
+  averageMonthlySpending: number;
   approximateSavings: number;
   monthlyUserBudget: number;
   savingsRatePercent: number;
@@ -134,6 +138,9 @@ export interface CategorySpendingSummary {
   percentUsed: number;
   overBudget: boolean;
   warning?: string;
+  averageMonthlySpent: number;
+  /** 1 = most important; null when the category has no budget row. */
+  priority: number | null;
 }
 
 export interface CategoriesInfoResponse {
@@ -142,6 +149,8 @@ export interface CategoriesInfoResponse {
   fixedIncomes: FixedIncome[];
   overBudgetWarnings: string[];
   totalMonthlySpending: number;
+  averageMonthlySpending: number;
+  averageWindowDays: number;
 }
 
 export interface SpendingTimeSeriesResponse {

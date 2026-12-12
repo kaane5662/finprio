@@ -93,6 +93,11 @@ export default function SpendingPage() {
     await Promise.all([loadCharts(), loadTransactions(0, q, categoryId)]);
   };
 
+  const handleRecategorize = async (transactionId: number, nextCategoryId: string) => {
+    await api.transactions.updateCategory(transactionId, nextCategoryId);
+    await Promise.all([loadCharts(), loadTransactions(page, q, categoryId)]);
+  };
+
   return (
     <AppShell
       title="Spending Guardrails & Transactions"
@@ -120,7 +125,7 @@ export default function SpendingPage() {
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-xs text-slatevault-400">Category Spending</p>
+                  <p className="text-xs text-slatevault-400">Avg Monthly Spending</p>
                   <p className="mt-1 text-lg font-bold text-white">
                     {formatCurrency(cashFlow.totalCategorySpending, user.currency)}
                   </p>
@@ -174,6 +179,7 @@ export default function SpendingPage() {
             }}
             onPageChange={(nextPage) => setPage(nextPage)}
             onAddManual={() => setManualOpen(true)}
+            onRecategorize={handleRecategorize}
           />
 
           <Modal

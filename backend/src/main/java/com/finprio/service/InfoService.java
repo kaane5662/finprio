@@ -8,10 +8,15 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
 public class InfoService {
+
+    /** How far back to look when averaging spending; Plaid imports about two months. */
+    static final int AVERAGE_LOOKBACK_DAYS = 90;
+    static final double AVERAGE_DAYS_PER_MONTH = 365.25 / 12.0;
 
     private final FixedIncomeRepository fixedIncomeRepository;
     private final FixedExpenseRepository fixedExpenseRepository;
@@ -37,6 +42,7 @@ public class InfoService {
         InfoDtos.CategoriesInfoResponse catInfo = getCategoriesInfo(user);
 
         double totalCategorySpending = catInfo.getTotalMonthlySpending();
+        double averageMonthlySpending = catInfo.getAverageMonthlySpending();
         double totalCategoryBudget = 0.0;
         int overBudgetCount = 0;
         for (InfoDtos.CategorySpendingSummary summary : catInfo.getCategories()) {
@@ -46,7 +52,8 @@ public class InfoService {
             }
         }
 
-        double approximateSavings = round2(totalFixedIncome - totalFixedExpenses - totalCategorySpending);
+        // Use average monthly spending, not month-to-date, so savings don't look inflated early in the month.
+        double approximateSavings = round2(totalFixedIncome - totalFixedExpenses - averageMonthlySpending);
         double savingsRate = totalFixedIncome > 0
                 ? round2((approximateSavings / totalFixedIncome) * 100.0)
                 : 0.0;
@@ -55,6 +62,7 @@ public class InfoService {
         dto.setTotalFixedIncome(round2(totalFixedIncome));
         dto.setTotalFixedExpenses(round2(totalFixedExpenses));
         dto.setTotalCategorySpending(round2(totalCategorySpending));
+        dto.setAverageMonthlySpending(round2(averageMonthlySpending));
         dto.setTotalCategoryBudget(round2(totalCategoryBudget));
         dto.setApproximateSavings(approximateSavings);
         dto.setMonthlyUserBudget(user.getBudget() != null ? round2(user.getBudget()) : 0.0);
@@ -84,6 +92,7 @@ public class InfoService {
                 .findByUserIdAndTransactionDateBetweenOrderByTransactionDateAsc(user.getId(), start, end);
         List<UserCategory> userCategories = userCategoryRepository
                 .findByUserIdOrderByPriorityAscCreatedAtDesc(user.getId());
+        SpendingAverages averages = computeAverageMonthlySpending(user.getId(), now);
 
         Map<String, Double> spendByCategoryId = new LinkedHashMap<String, Double>();
         Map<String, Category> categoryObjects = new LinkedHashMap<String, Category>();
@@ -123,6 +132,8 @@ public class InfoService {
             s.setRemaining(remaining);
             s.setPercentUsed(pctUsed);
             s.setOverBudget(over);
+            s.setAverageMonthlySpent(averages.forCategory(cid));
+            s.setPriority(uc.getPriority());
             if (over) {
                 double excess = round2(spent - budget);
                 String warn = String.format("%s is $%.2f over its $%.2f safety limit.", uc.getCategory().getTitle(), excess, budget);
@@ -132,22 +143,30 @@ public class InfoService {
             summaries.add(s);
         }
 
-        for (Map.Entry<String, Double> entry : spendByCategoryId.entrySet()) {
-            if (seen.contains(entry.getKey())) continue;
-            Category cat = categoryObjects.get(entry.getKey());
+        // Categories with spending (this month or on average) but no budget row of the user's.
+        Set<String> unbudgetedKeys = new LinkedHashSet<String>(spendByCategoryId.keySet());
+        unbudgetedKeys.addAll(averages.byCategory.keySet());
+        for (String key : unbudgetedKeys) {
+            if (seen.contains(key)) continue;
+            double spentThisMonth = spendByCategoryId.getOrDefault(key, 0.0);
+            Category cat = categoryObjects.containsKey(key) ? categoryObjects.get(key) : averages.categories.get(key);
             InfoDtos.CategorySpendingSummary s = new InfoDtos.CategorySpendingSummary();
-            s.setCategoryId(entry.getKey());
+            s.setCategoryId(key);
             s.setLabel(cat != null ? cat.getLabel() : "Unbudgeted");
             s.setTitle(cat != null ? cat.getTitle() : "Uncategorized");
             s.setColor("#64748B");
             s.setBudget(0.0);
-            s.setSpent(round2(entry.getValue()));
-            s.setRemaining(-round2(entry.getValue()));
-            s.setPercentUsed(100.0);
-            s.setOverBudget(true);
-            String warn = String.format("%s has $%.2f in unbudgeted spending.", s.getTitle(), s.getSpent());
-            s.setWarning(warn);
-            warnings.add(warn);
+            s.setSpent(round2(spentThisMonth));
+            s.setRemaining(-round2(spentThisMonth));
+            s.setPercentUsed(spentThisMonth > 0 ? 100.0 : 0.0);
+            s.setOverBudget(spentThisMonth > 0);
+            s.setAverageMonthlySpent(averages.forCategory(key));
+            s.setPriority(null);
+            if (spentThisMonth > 0) {
+                String warn = String.format("%s has $%.2f in unbudgeted spending.", s.getTitle(), s.getSpent());
+                s.setWarning(warn);
+                warnings.add(warn);
+            }
             summaries.add(s);
         }
 
@@ -162,6 +181,8 @@ public class InfoService {
         res.setFixedIncomes(incomes);
         res.setOverBudgetWarnings(warnings);
         res.setTotalMonthlySpending(round2(totalMonthlySpending));
+        res.setAverageMonthlySpending(averages.total);
+        res.setAverageWindowDays(averages.daysCovered);
         return res;
     }
 
@@ -169,7 +190,7 @@ public class InfoService {
         double income = sumMonthlyIncome(user.getId());
         double fixedExp = sumMonthlyFixedExpenses(user.getId());
         InfoDtos.CategoriesInfoResponse catInfo = getCategoriesInfo(user);
-        double catSpend = catInfo.getTotalMonthlySpending();
+        double catSpend = catInfo.getAverageMonthlySpending();
         double netSavings = round2(income - fixedExp - catSpend);
 
         double goalTarget = 0.0;
@@ -185,12 +206,12 @@ public class InfoService {
         nodes.add(new InfoDtos.CashFlowNode("1. Inflow", "Fixed Income", round2(income), 100.0, "gold"));
         nodes.add(new InfoDtos.CashFlowNode("2. Commitments", "Fixed Expenses", round2(fixedExp), round2((fixedExp / denom) * 100.0), "slate"));
         for (InfoDtos.CategorySpendingSummary c : catInfo.getCategories()) {
-            if (c.getSpent() > 0) {
+            if (c.getAverageMonthlySpent() > 0) {
                 nodes.add(new InfoDtos.CashFlowNode(
                         "3. Category Spending",
                         c.getTitle(),
-                        round2(c.getSpent()),
-                        round2((c.getSpent() / denom) * 100.0),
+                        round2(c.getAverageMonthlySpent()),
+                        round2((c.getAverageMonthlySpent() / denom) * 100.0),
                         c.isOverBudget() ? "danger" : "navy"
                 ));
             }
@@ -245,6 +266,59 @@ public class InfoService {
 
         double avg = points.isEmpty() ? 0.0 : round2(total / points.size());
         return new InfoDtos.SpendingTimeSeriesResponse(YearMonth.now().toString(), round2(total), avg, points);
+    }
+
+    /** Average monthly spending, overall and per category, over recent transaction history. */
+    static final class SpendingAverages {
+        final Map<String, Double> byCategory = new LinkedHashMap<String, Double>();
+        final Map<String, Category> categories = new HashMap<String, Category>();
+        double total;
+        long daysCovered;
+
+        double forCategory(String categoryKey) {
+            return byCategory.getOrDefault(categoryKey, 0.0);
+        }
+    }
+
+    /**
+     * Averages spending over the last {@link #AVERAGE_LOOKBACK_DAYS} days, or since the user's first
+     * transaction in that window if their history is shorter, scaled to an average-length month.
+     * Histories shorter than a month are not scaled up.
+     */
+    SpendingAverages computeAverageMonthlySpending(Long userId, LocalDate today) {
+        LocalDate windowStart = today.minusDays(AVERAGE_LOOKBACK_DAYS - 1);
+        List<Transaction> txs = transactionRepository
+                .findByUserIdAndTransactionDateBetweenOrderByTransactionDateAsc(userId, windowStart, today);
+
+        SpendingAverages out = new SpendingAverages();
+        LocalDate earliest = null;
+        Map<String, Double> sums = new LinkedHashMap<String, Double>();
+        double total = 0.0;
+        for (Transaction tx : txs) {
+            if (tx.getAmount() == null || tx.getAmount() <= 0 || tx.getTransactionDate() == null) continue;
+            if (earliest == null || tx.getTransactionDate().isBefore(earliest)) {
+                earliest = tx.getTransactionDate();
+            }
+            String key = tx.getCategory() != null ? tx.getCategory().getCategoryId() : "uncategorized";
+            sums.put(key, sums.getOrDefault(key, 0.0) + tx.getAmount());
+            if (tx.getCategory() != null) {
+                out.categories.put(key, tx.getCategory());
+            }
+            total += tx.getAmount();
+        }
+        if (earliest == null) {
+            return out;
+        }
+
+        out.daysCovered = ChronoUnit.DAYS.between(earliest, today) + 1;
+        // With under a month of history, don't scale a few days up to a month (one $50 purchase
+        // today would read as $1,500/mo); count what we have as one month's spending instead.
+        double toMonthly = AVERAGE_DAYS_PER_MONTH / Math.max(AVERAGE_DAYS_PER_MONTH, out.daysCovered);
+        for (Map.Entry<String, Double> e : sums.entrySet()) {
+            out.byCategory.put(e.getKey(), round2(e.getValue() * toMonthly));
+        }
+        out.total = round2(total * toMonthly);
+        return out;
     }
 
     public double sumMonthlyIncome(Long userId) {
