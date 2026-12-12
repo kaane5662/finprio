@@ -1,6 +1,7 @@
 # Finprio— Personalized Budget Prioritization
 
 **Team Members:** Kaan, Chinmay, Zender, Elisha
+**Who did what:** see the [team appendix](docs/APPENDIX.md).
 **Category:** FinTech / Personal Finance
 
 ## 1. PROBLEM STATEMENT
