@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, Landmark, Sparkles, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { useTransactionsSynced } from "@/lib/plaidSync";
 import { AccountCard } from "@/components/accounts/AccountCard";
 import { ConnectAccountModal } from "@/components/accounts/ConnectAccountModal";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,9 @@ export default function AccountsPage() {
   useEffect(() => {
     loadAccounts();
   }, []);
+
+  // Refresh "Last synced" on the account cards after any sync.
+  useTransactionsSynced(() => loadAccounts());
 
   const handleConnect = async (institutionName: string, importOneMonth: boolean) => {
     const oauth = await api.accounts.oauth(institutionName);

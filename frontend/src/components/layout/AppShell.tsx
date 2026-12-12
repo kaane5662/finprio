@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Menu, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { Sidebar } from "./Sidebar";
+import { PlaidSyncButton } from "./PlaidSyncButton";
 import type { User } from "@/types/finprio";
 
 interface AppShellProps {
@@ -74,7 +75,10 @@ export function AppShell({ title, subtitle, headerActions, children }: AppShellP
               )}
             </div>
           </div>
-          {headerActions && <div className="flex items-center gap-2 shrink-0">{headerActions}</div>}
+          <div className="flex items-center gap-2 shrink-0">
+            <PlaidSyncButton />
+            {headerActions}
+          </div>
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">

@@ -9,6 +9,7 @@ import type {
   OverviewInfo,
   PagedTransactionsResponse,
   PlaidImportResult,
+  PlaidSyncResult,
   SavingGoal,
   SpendingTimeSeriesResponse,
   TransactionItem,
@@ -230,6 +231,9 @@ export const api = {
       const qs = sp.toString();
       return request<PlaidImportResult>(`/Plaid/import${qs ? `?${qs}` : ""}`);
     },
+    /** Import transactions since the last Plaid transaction; the server skips it if run within the hour unless forced. */
+    sync: (force = false) =>
+      request<PlaidSyncResult>(`/Plaid/sync${force ? "?force=true" : ""}`, { method: "POST" }),
   },
 
   transactions: {

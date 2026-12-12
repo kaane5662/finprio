@@ -1,5 +1,6 @@
 package com.finprio.dto;
 
+import java.time.Instant;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -110,5 +111,41 @@ public class PlaidDtos {
         public void setEndDate(String endDate) { this.endDate = endDate; }
         public String getMessage() { return message; }
         public void setMessage(String message) { this.message = message; }
+    }
+
+    /** Result of POST /Plaid/sync. */
+    public static class PlaidSyncResult {
+        /** New transactions were fetched (possibly zero). */
+        public static final String SYNCED = "SYNCED";
+        /** Skipped: the last sync was under an hour ago and the request wasn't forced. */
+        public static final String SKIPPED_RECENT = "SKIPPED_RECENT";
+        /** Skipped: the user has no connected bank account. */
+        public static final String NO_ACCOUNTS = "NO_ACCOUNTS";
+
+        private String status;
+        private String message;
+        private String syncedFrom;
+        private int importedTransactions;
+        private Instant lastSyncedAt;
+        private Instant nextAutoSyncAt;
+        private PlaidImportResult importResult;
+
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getMessage() { return message; }
+        public void setMessage(String message) { this.message = message; }
+        /** First date queried (the date of the previous Plaid transaction); null unless SYNCED. */
+        public String getSyncedFrom() { return syncedFrom; }
+        public void setSyncedFrom(String syncedFrom) { this.syncedFrom = syncedFrom; }
+        public int getImportedTransactions() { return importedTransactions; }
+        public void setImportedTransactions(int importedTransactions) { this.importedTransactions = importedTransactions; }
+        public Instant getLastSyncedAt() { return lastSyncedAt; }
+        public void setLastSyncedAt(Instant lastSyncedAt) { this.lastSyncedAt = lastSyncedAt; }
+        /** Earliest time a non-forced sync will run again. */
+        public Instant getNextAutoSyncAt() { return nextAutoSyncAt; }
+        public void setNextAutoSyncAt(Instant nextAutoSyncAt) { this.nextAutoSyncAt = nextAutoSyncAt; }
+        @JsonProperty("import")
+        public PlaidImportResult getImport() { return importResult; }
+        public void setImport(PlaidImportResult importResult) { this.importResult = importResult; }
     }
 }

@@ -13,6 +13,8 @@ import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     Optional<Transaction> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
+    /** The user's most recent transaction that came from Plaid (manual entries have no Plaid id). */
+    Optional<Transaction> findFirstByUserIdAndPlaidTransactionIdIsNotNullOrderByTransactionDateDesc(Long userId);
     Optional<Transaction> findByIdAndUserId(Long id, Long userId);
     boolean existsByUserIdAndPlaidTransactionId(Long userId, String plaidTransactionId);
     List<Transaction> findByUserIdAndTransactionDateBetweenOrderByTransactionDateAsc(Long userId, LocalDate start, LocalDate end);

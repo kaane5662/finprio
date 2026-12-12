@@ -231,3 +231,15 @@ export interface PlaidImportResult {
   endDate?: string;
   message: string;
 }
+
+export interface PlaidSyncResult {
+  /** SYNCED ran an import; SKIPPED_RECENT means the last sync was under an hour ago. */
+  status: "SYNCED" | "SKIPPED_RECENT" | "NO_ACCOUNTS";
+  message: string;
+  /** First date queried: the date of the previous Plaid transaction. */
+  syncedFrom?: string | null;
+  importedTransactions: number;
+  lastSyncedAt?: string | null;
+  nextAutoSyncAt?: string | null;
+  import?: PlaidImportResult | null;
+}
