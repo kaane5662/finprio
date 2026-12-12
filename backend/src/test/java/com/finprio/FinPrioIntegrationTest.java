@@ -202,4 +202,67 @@ public class FinPrioIntegrationTest {
         mockMvc.perform(get("/Auth/me").cookie(authCookie))
                 .andExpect(status().isUnauthorized());
     }
+
+    private Cookie signup(String email) throws Exception {
+        Map<String, Object> body = new HashMap<String, Object>();
+        body.put("email", email);
+        body.put("password", "SecurePass123!");
+        body.put("fullName", "Test User");
+        MvcResult res = mockMvc.perform(post("/Auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return res.getResponse().getCookie("finprio_token");
+    }
+
+    @Test
+    public void usersCanCorrectATransactionsCategory() throws Exception {
+        Cookie owner = signup("recat-owner@finprio.test");
+        Cookie stranger = signup("recat-stranger@finprio.test");
+
+        Map<String, Object> txBody = new HashMap<String, Object>();
+        txBody.put("merchant", "Corner Cafe");
+        txBody.put("amount", 42.5);
+        txBody.put("categoryId", "groceries");
+        MvcResult txRes = mockMvc.perform(post("/Transactions").cookie(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(txBody)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.categoryId", is("groceries")))
+                .andReturn();
+        long txId = objectMapper.readTree(txRes.getResponse().getContentAsString()).path("id").asLong();
+
+        mockMvc.perform(put("/Transactions/" + txId).cookie(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"categoryId\":\"dining_out\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId", is("dining_out")));
+
+        // The change sticks and shows up in the spending breakdown.
+        mockMvc.perform(get("/Transactions").cookie(owner).param("categoryId", "dining_out"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems", is(1)));
+        mockMvc.perform(get("/Info/Categories").cookie(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categories[?(@.categoryId == 'dining_out')].averageMonthlySpent", contains(42.5)))
+                .andExpect(jsonPath("$.averageMonthlySpending", is(42.5)));
+
+        mockMvc.perform(put("/Transactions/" + txId).cookie(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"categoryId\":\"uncategorized\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId", is("uncategorized")));
+
+        mockMvc.perform(put("/Transactions/" + txId).cookie(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"categoryId\":\"not_a_real_category\"}"))
+                .andExpect(status().isNotFound());
+
+        // Another user can't touch it.
+        mockMvc.perform(put("/Transactions/" + txId).cookie(stranger)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"categoryId\":\"dining_out\"}"))
+                .andExpect(status().isNotFound());
+    }
 }

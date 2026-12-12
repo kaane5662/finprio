@@ -256,6 +256,11 @@ export const api = {
     },
     create: (body: { amount: number; merchant: string; description?: string; categoryId?: string; transactionDate?: string }) =>
       request<TransactionItem>("/Transactions", { method: "POST", body: JSON.stringify(body) }),
+    updateCategory: (id: number, categoryId: string) =>
+      request<TransactionItem>(`/Transactions/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ categoryId }),
+      }),
     remove: (id: number) =>
       request<{ message: string }>(`/Transactions/${id}`, { method: "DELETE" }),
   },

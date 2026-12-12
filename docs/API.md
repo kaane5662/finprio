@@ -46,5 +46,6 @@ Proxied via Next.js: `/api/backend/*`
 ## `/Transactions`, `/FixedIncome`, `/FixedExpense`, `/Defaults`
 - `GET /Transactions` (`@RequireAuth`) — Paginated search (`q`, `categoryId`, `startDate`, `endDate`, `minAmount`, `maxAmount`, `page`, `size`, `sortBy`, `sortDir`).
 - `POST /Transactions` & `DELETE /Transactions/{id}` (`@RequireAuth`) — Manual transaction entry/removal.
+- `PUT /Transactions/{id}` (`@RequireAuth`) — Correct a transaction's category. Body: `{"categoryId": "dining_out"}`; send `"uncategorized"` to clear it. 404 for another user's transaction or an unknown category.
 - `GET|POST|PUT|DELETE /FixedIncome` & `/FixedExpense` (`@RequireAuth`) — Full CRUD for fixed income and fixed obligations.
 - `GET /Defaults/categories`, `/Defaults/fixed-expenses`, `/Defaults/fixed-income` — Serve default JSON catalogs.

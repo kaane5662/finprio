@@ -19,6 +19,8 @@ interface TransactionsTableProps {
   onCategoryChange: (cat: string) => void;
   onPageChange: (page: number) => void;
   onAddManual?: () => void;
+  /** Called when the user picks a different category for a transaction. */
+  onRecategorize?: (transactionId: number, categoryId: string) => Promise<void>;
 }
 
 export function TransactionsTable({
@@ -31,8 +33,24 @@ export function TransactionsTable({
   onCategoryChange,
   onPageChange,
   onAddManual,
+  onRecategorize,
 }: TransactionsTableProps) {
   const [localQ, setLocalQ] = useState(query);
+  const [savingId, setSavingId] = useState<number | null>(null);
+  const [errorId, setErrorId] = useState<number | null>(null);
+
+  const handleRecategorize = async (transactionId: number, nextCategoryId: string) => {
+    if (!onRecategorize) return;
+    setSavingId(transactionId);
+    setErrorId(null);
+    try {
+      await onRecategorize(transactionId, nextCategoryId);
+    } catch {
+      setErrorId(transactionId);
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +63,7 @@ export function TransactionsTable({
         <div>
           <CardTitle>Audited Transactions Ledger</CardTitle>
           <CardDescription>
-            Search merchants, filter by category guardrail, and inspect imported Plaid activity.
+            Search merchants, filter by category guardrail, and fix any transaction that landed in the wrong category.
           </CardDescription>
         </div>
         {onAddManual && (
@@ -118,7 +136,33 @@ export function TransactionsTable({
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge variant="slate">{tx.categoryTitle}</Badge>
+                      {onRecategorize ? (
+                        <div>
+                          <Select
+                            aria-label={`Category for ${tx.merchant}`}
+                            value={tx.categoryId}
+                            disabled={savingId === tx.id}
+                            onChange={(e) => handleRecategorize(tx.id, e.target.value)}
+                            className="h-8 min-w-[10rem] py-1 text-xs"
+                          >
+                            <option value="uncategorized">Uncategorized</option>
+                            {!categories.some((c) => c.categoryId === tx.categoryId) &&
+                              tx.categoryId !== "uncategorized" && (
+                                <option value={tx.categoryId}>{tx.categoryTitle}</option>
+                              )}
+                            {categories.map((c) => (
+                              <option key={c.categoryId} value={c.categoryId}>
+                                {c.title}
+                              </option>
+                            ))}
+                          </Select>
+                          {errorId === tx.id && (
+                            <p className="mt-1 text-[11px] text-red-400">Couldn't save. Try again.</p>
+                          )}
+                        </div>
+                      ) : (
+                        <Badge variant="slate">{tx.categoryTitle}</Badge>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       {tx.isFixedExpense ? (

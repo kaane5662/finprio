@@ -5,7 +5,7 @@ spring:
   application:
     name: finprio-backend
   config:
-    import: "file:./.env[.properties]"
+    import: "optional:file:./.env[.properties]"
   datasource:
     url: ${FINPRIO_DB_URL}
     username: ${FINPRIO_DB_USERNAME}

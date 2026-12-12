@@ -9,6 +9,7 @@ public class InfoDtos {
         private double totalFixedExpenses;
         private double totalCategorySpending;
         private double totalCategoryBudget;
+        private double averageMonthlySpending;
         private double approximateSavings;
         private double monthlyUserBudget;
         private double savingsRatePercent;
@@ -23,6 +24,9 @@ public class InfoDtos {
         public void setTotalCategorySpending(double totalCategorySpending) { this.totalCategorySpending = totalCategorySpending; }
         public double getTotalCategoryBudget() { return totalCategoryBudget; }
         public void setTotalCategoryBudget(double totalCategoryBudget) { this.totalCategoryBudget = totalCategoryBudget; }
+        /** Average monthly category spending over recent history; what approximateSavings is based on. */
+        public double getAverageMonthlySpending() { return averageMonthlySpending; }
+        public void setAverageMonthlySpending(double averageMonthlySpending) { this.averageMonthlySpending = averageMonthlySpending; }
         public double getApproximateSavings() { return approximateSavings; }
         public void setApproximateSavings(double approximateSavings) { this.approximateSavings = approximateSavings; }
         public double getMonthlyUserBudget() { return monthlyUserBudget; }
@@ -47,6 +51,8 @@ public class InfoDtos {
         private double percentUsed;
         private boolean overBudget;
         private String warning;
+        private double averageMonthlySpent;
+        private Integer priority;
 
         public Long getUserCategoryId() { return userCategoryId; }
         public void setUserCategoryId(Long userCategoryId) { this.userCategoryId = userCategoryId; }
@@ -70,6 +76,12 @@ public class InfoDtos {
         public void setOverBudget(boolean overBudget) { this.overBudget = overBudget; }
         public String getWarning() { return warning; }
         public void setWarning(String warning) { this.warning = warning; }
+        /** Average monthly spend for this category over recent history (see averageWindowDays). */
+        public double getAverageMonthlySpent() { return averageMonthlySpent; }
+        public void setAverageMonthlySpent(double averageMonthlySpent) { this.averageMonthlySpent = averageMonthlySpent; }
+        /** The user's importance ranking for this category (1 = most important); null when it has no budget row. */
+        public Integer getPriority() { return priority; }
+        public void setPriority(Integer priority) { this.priority = priority; }
     }
 
     public static class CategoriesInfoResponse {
@@ -78,6 +90,8 @@ public class InfoDtos {
         private List<FinanceDtos.FixedIncomeResponse> fixedIncomes;
         private List<String> overBudgetWarnings;
         private double totalMonthlySpending;
+        private double averageMonthlySpending;
+        private long averageWindowDays;
 
         public String getMonth() { return month; }
         public void setMonth(String month) { this.month = month; }
@@ -89,6 +103,11 @@ public class InfoDtos {
         public void setOverBudgetWarnings(List<String> overBudgetWarnings) { this.overBudgetWarnings = overBudgetWarnings; }
         public double getTotalMonthlySpending() { return totalMonthlySpending; }
         public void setTotalMonthlySpending(double totalMonthlySpending) { this.totalMonthlySpending = totalMonthlySpending; }
+        public double getAverageMonthlySpending() { return averageMonthlySpending; }
+        public void setAverageMonthlySpending(double averageMonthlySpending) { this.averageMonthlySpending = averageMonthlySpending; }
+        /** Number of days of transaction history the averages were computed from. */
+        public long getAverageWindowDays() { return averageWindowDays; }
+        public void setAverageWindowDays(long averageWindowDays) { this.averageWindowDays = averageWindowDays; }
     }
 
     public static class CashFlowNode {

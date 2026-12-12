@@ -213,7 +213,7 @@ export function CategoryModal({ open, onClose, defaults, editing, onSave }: Cate
             />
           </div>
           <div>
-            <Label htmlFor="catPrio">Priority</Label>
+            <Label htmlFor="catPrio">Priority (1 = most important)</Label>
             <Input
               id="catPrio"
               type="number"

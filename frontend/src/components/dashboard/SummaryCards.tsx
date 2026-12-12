@@ -51,7 +51,7 @@ export function SummaryCards({ overview, currency = "USD" }: SummaryCardsProps) 
         <Card>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-slatevault-400">Total Category Spending</p>
+              <p className="text-xs text-slatevault-400">Spending This Month</p>
               <p className="mt-1 text-2xl font-bold text-white">
                 {formatCurrency(overview.totalCategorySpending, currency)}
               </p>
@@ -83,7 +83,8 @@ export function SummaryCards({ overview, currency = "USD" }: SummaryCardsProps) 
                 {formatCurrency(overview.approximateSavings, currency)}
               </p>
               <p className="text-[11px] text-slatevault-400 mt-0.5">
-                {overview.savingsRatePercent}% of monthly income protected
+                {overview.savingsRatePercent}% of income, based on avg spending of{" "}
+                {formatCurrency(overview.averageMonthlySpending, currency)}/mo
               </p>
             </div>
             <div

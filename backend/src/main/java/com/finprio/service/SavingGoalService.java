@@ -21,6 +21,14 @@ import java.util.List;
 @Service
 public class SavingGoalService {
 
+    /** Share of the monthly surplus assumed to actually reach savings (a buffer for irregular spending). */
+    static final double SAVINGS_CAPTURE_RATE = 0.65;
+    static final double MIN_TRIM_RATE = 0.10;
+    static final double MAX_TRIM_RATE = 0.35;
+    static final double MIN_SPEND_TO_SUGGEST = 20.0;
+    static final double MIN_CUT = 5.0;
+    static final int MAX_SUGGESTIONS = 3;
+
     private final SavingGoalRepository savingGoalRepository;
     private final InfoService infoService;
 
@@ -97,7 +105,7 @@ public class SavingGoalService {
         double requiredMonthly = round2(remaining / monthsRemaining);
 
         double monthlySurplus = Math.max(0.0, overview.getApproximateSavings());
-        double estimatedMonthlySavings = monthlySurplus > 0 ? round2(monthlySurplus * 0.65) : 0.0;
+        double estimatedMonthlySavings = monthlySurplus > 0 ? round2(monthlySurplus * SAVINGS_CAPTURE_RATE) : 0.0;
 
         String status;
         LocalDate projectedDate;
@@ -165,56 +173,150 @@ public class SavingGoalService {
         return res;
     }
 
-    private List<SavingGoalDtos.BudgetCutSuggestion> buildSuggestions(
+    /**
+     * Suggests where to cut, guided by the user's category priorities (1 = most important).
+     *
+     * <ul>
+     *   <li>Least important categories are suggested first; spending with no budget row of the
+     *       user's counts as least important.</li>
+     *   <li>The less important a category, the bigger the suggested trim: from
+     *       {@link #MIN_TRIM_RATE} for the most important up to {@link #MAX_TRIM_RATE}.</li>
+     *   <li>Categories in the user's most important tier are protected: they are only suggested
+     *       when they run over the user's own budget, and then only back down to that budget.</li>
+     *   <li>When every category has the same priority (the default), nothing is protected and
+     *       categories are ranked by overspend, then by size.</li>
+     * </ul>
+     * Amounts are average monthly spending, so suggestions don't depend on the day of the month.
+     */
+    List<SavingGoalDtos.BudgetCutSuggestion> buildSuggestions(
             List<InfoDtos.CategorySpendingSummary> categories,
             double remaining,
             double estimatedMonthlySavings,
             long currentMonthsTarget) {
 
-        List<InfoDtos.CategorySpendingSummary> sorted = new ArrayList<InfoDtos.CategorySpendingSummary>(categories);
-        Collections.sort(sorted, new Comparator<InfoDtos.CategorySpendingSummary>() {
+        Integer mostImportant = null;
+        Integer leastImportant = null;
+        for (InfoDtos.CategorySpendingSummary c : categories) {
+            Integer p = c.getPriority();
+            if (p == null) continue;
+            if (mostImportant == null || p < mostImportant) mostImportant = p;
+            if (leastImportant == null || p > leastImportant) leastImportant = p;
+        }
+        final boolean hasTiers = mostImportant != null && !mostImportant.equals(leastImportant);
+
+        List<ScoredCategory> candidates = new ArrayList<ScoredCategory>();
+        for (InfoDtos.CategorySpendingSummary c : categories) {
+            double avg = c.getAverageMonthlySpent();
+            if (avg <= MIN_SPEND_TO_SUGGEST) continue;
+
+            double unimportance; // 0 = most important, 1 = least important
+            if (c.getPriority() == null) {
+                unimportance = 1.0;
+            } else if (hasTiers) {
+                unimportance = (double) (c.getPriority() - mostImportant) / (leastImportant - mostImportant);
+            } else {
+                unimportance = 0.5;
+            }
+            boolean isProtected = hasTiers && c.getPriority() != null && c.getPriority().equals(mostImportant);
+            double overspend = c.getBudget() > 0 ? Math.max(0.0, avg - c.getBudget()) : 0.0;
+
+            double cut;
+            if (isProtected) {
+                cut = overspend;
+            } else {
+                double trimRate = MIN_TRIM_RATE + (MAX_TRIM_RATE - MIN_TRIM_RATE) * unimportance;
+                cut = Math.max(overspend, avg * trimRate);
+            }
+            cut = round2(cut);
+            if (cut < MIN_CUT) continue;
+
+            candidates.add(new ScoredCategory(c, unimportance, isProtected, overspend, cut));
+        }
+
+        Collections.sort(candidates, new Comparator<ScoredCategory>() {
             @Override
-            public int compare(InfoDtos.CategorySpendingSummary a, InfoDtos.CategorySpendingSummary b) {
-                if (a.isOverBudget() != b.isOverBudget()) {
-                    return a.isOverBudget() ? -1 : 1;
-                }
-                return Double.compare(b.getSpent(), a.getSpent());
+            public int compare(ScoredCategory a, ScoredCategory b) {
+                if (a.isProtected != b.isProtected) return a.isProtected ? 1 : -1;
+                int byImportance = Double.compare(b.unimportance, a.unimportance);
+                if (byImportance != 0) return byImportance;
+                boolean aUnranked = a.summary.getPriority() == null, bUnranked = b.summary.getPriority() == null;
+                if (aUnranked != bUnranked) return aUnranked ? -1 : 1;
+                boolean aOver = a.overspend > 0, bOver = b.overspend > 0;
+                if (aOver != bOver) return aOver ? -1 : 1;
+                return Double.compare(b.summary.getAverageMonthlySpent(), a.summary.getAverageMonthlySpent());
             }
         });
 
         List<SavingGoalDtos.BudgetCutSuggestion> out = new ArrayList<SavingGoalDtos.BudgetCutSuggestion>();
-        for (InfoDtos.CategorySpendingSummary c : sorted) {
-            if (c.getSpent() <= 20.0) continue;
-            double suggestedCut = c.isOverBudget() && c.getBudget() > 0
-                    ? round2(Math.max(25.0, c.getSpent() - c.getBudget()))
-                    : round2(c.getSpent() * 0.20);
+        for (ScoredCategory sc : candidates) {
+            InfoDtos.CategorySpendingSummary c = sc.summary;
+            double avg = round2(c.getAverageMonthlySpent());
+            double suggestedCut = sc.cut;
 
             int monthsSaved = 0;
-            if (remaining > 0 && (estimatedMonthlySavings + suggestedCut) > 0) {
+            if (remaining > 0) {
                 long oldMonths = estimatedMonthlySavings > 0
                         ? (long) Math.ceil(remaining / estimatedMonthlySavings)
                         : currentMonthsTarget + 6;
                 long newMonths = (long) Math.ceil(remaining / (estimatedMonthlySavings + suggestedCut));
                 monthsSaved = (int) Math.max(0L, oldMonths - newMonths);
             }
+            String sooner = monthsSaved > 0
+                    ? String.format(" and reach this goal %d month%s sooner", monthsSaved, monthsSaved == 1 ? "" : "s")
+                    : "";
 
-            String nudge = c.isOverBudget()
-                    ? String.format("Cap %s back to $%.2f/mo to stop leaking $%.2f/mo from your goal.", c.getTitle(), c.getBudget(), suggestedCut)
-                    : String.format("Trim %s by 20%% ($%.2f/mo) to accelerate this goal by %d month%s.",
-                    c.getTitle(), suggestedCut, monthsSaved, monthsSaved == 1 ? "" : "s");
+            String nudge;
+            if (sc.isProtected) {
+                nudge = String.format("%s is one of your top priorities, so we only suggest bringing it back to your "
+                                + "$%.2f/mo budget (it averages $%.2f/mo). That frees $%.2f/mo%s.",
+                        c.getTitle(), c.getBudget(), avg, suggestedCut, sooner);
+            } else if (c.getPriority() == null) {
+                nudge = String.format("%s averages $%.2f/mo with no budget or priority set. Trimming $%.2f/mo "
+                                + "would free that money for this goal%s.",
+                        c.getTitle(), avg, suggestedCut, sooner);
+            } else if (sc.overspend > 0 && suggestedCut <= sc.overspend + 0.005) {
+                nudge = String.format("Bring %s back to your $%.2f/mo budget (it averages $%.2f/mo) to free $%.2f/mo%s.",
+                        c.getTitle(), c.getBudget(), avg, suggestedCut, sooner);
+            } else if (hasTiers) {
+                nudge = String.format("You ranked %s as a lower priority (#%d). Trimming it %d%% ($%.2f/mo of $%.2f/mo) "
+                                + "frees money for this goal%s.",
+                        c.getTitle(), c.getPriority(), Math.round(suggestedCut / avg * 100), suggestedCut, avg, sooner);
+            } else {
+                nudge = String.format("Trimming %s by %d%% ($%.2f/mo of $%.2f/mo) frees money for this goal%s. "
+                                + "Rank your categories to get suggestions that protect what matters most to you.",
+                        c.getTitle(), Math.round(suggestedCut / avg * 100), suggestedCut, avg, sooner);
+            }
 
             out.add(new SavingGoalDtos.BudgetCutSuggestion(
                     c.getCategoryId(),
                     c.getTitle(),
-                    round2(c.getSpent()),
+                    avg,
                     round2(c.getBudget()),
                     suggestedCut,
                     monthsSaved,
-                    nudge
+                    nudge,
+                    c.getPriority()
             ));
-            if (out.size() >= 3) break;
+            if (out.size() >= MAX_SUGGESTIONS) break;
         }
         return out;
+    }
+
+    private static final class ScoredCategory {
+        final InfoDtos.CategorySpendingSummary summary;
+        final double unimportance;
+        final boolean isProtected;
+        final double overspend;
+        final double cut;
+
+        ScoredCategory(InfoDtos.CategorySpendingSummary summary, double unimportance,
+                       boolean isProtected, double overspend, double cut) {
+            this.summary = summary;
+            this.unimportance = unimportance;
+            this.isProtected = isProtected;
+            this.overspend = overspend;
+            this.cut = cut;
+        }
     }
 
     private SavingGoalDtos.GoalResponse toSummaryResponse(User user, SavingGoal goal) {
@@ -223,7 +325,7 @@ public class SavingGoalService {
         LocalDate today = LocalDate.now();
         long monthsRemaining = Math.max(1L, ChronoUnit.MONTHS.between(today.withDayOfMonth(1), goal.getExpectedDate().withDayOfMonth(1)));
         double requiredMonthly = remaining / monthsRemaining;
-        double estSavings = Math.max(0.0, overview.getApproximateSavings()) * 0.65;
+        double estSavings = Math.max(0.0, overview.getApproximateSavings()) * SAVINGS_CAPTURE_RATE;
 
         String status;
         LocalDate projected;
