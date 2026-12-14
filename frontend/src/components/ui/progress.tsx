@@ -12,7 +12,7 @@ export function Progress({ value, barClassName, className }: ProgressProps) {
   return (
     <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-navy-950 border border-slatevault-800", className)}>
       <div
-        className={cn("h-full rounded-full transition-all duration-500 bg-gold-500", barClassName)}
+        className={cn("h-full rounded-full transition-all duration-700 ease-out bg-gold-500", barClassName)}
         style={{ width: `${clamped}%` }}
       />
     </div>
