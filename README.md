@@ -69,7 +69,7 @@ Freemium. Spending tracking, bank sync, and one savings goal are free. A premium
 
 ## Disclaimer
 
-Finprio is a student project built for CS 291 and is for educational and informational purposes only. It is not financial, investment, tax, or legal advice, and Finprio is not a bank, broker, or licensed financial advisor. Forecasts, budgets, and suggested cuts are estimates based on past spending and can be wrong, so consult a qualified professional before making financial decisions. The MVP is a prototype tested with Plaid sandbox data and has not been audited for production security. Finprio is not affiliated with Plaid, OpenAI, YNAB, Monarch Money, Copilot Money, or Rocket Money; competitor features and prices come from public sources as of December 2026 and may change.
+Finprio is a CS 291 student project for educational purposes only. It is not financial, investment, tax, or legal advice, and we are not licensed financial advisors. Forecasts and suggested cuts are estimates based on past spending and may be wrong; consult a qualified professional before making financial decisions. The MVP is a prototype tested with Plaid sandbox data. Finprio is not affiliated with Plaid, OpenAI, or the competitors named; their prices come from public sources (December 2026).
 
 ## Running the MVP and Documentation
 
