@@ -67,6 +67,10 @@ Freemium. Spending tracking, bank sync, and one savings goal are free. A premium
 3. Plaid. *Transactions API.* https://plaid.com/products/transactions/
 4. Competitor pricing and features: YNAB (https://www.ynab.com), Monarch Money (https://www.monarchmoney.com), Copilot Money (https://www.copilot.money), Rocket Money (https://www.rocketmoney.com).
 
+## Disclaimer
+
+Finprio is a student project built for CS 291 and is for educational and informational purposes only. It is not financial, investment, tax, or legal advice, and Finprio is not a bank, broker, or licensed financial advisor. Forecasts, budgets, and suggested cuts are estimates based on past spending and can be wrong, so consult a qualified professional before making financial decisions. The MVP is a prototype tested with Plaid sandbox data and has not been audited for production security. Finprio is not affiliated with Plaid, OpenAI, YNAB, Monarch Money, Copilot Money, or Rocket Money; competitor features and prices come from public sources as of December 2026 and may change.
+
 ## Running the MVP and Documentation
 
 - [Setup and demo account](docs/SETUP.md): run the backend and frontend locally. A demo user with sample data is preloaded.
