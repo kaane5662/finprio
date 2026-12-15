@@ -1,223 +1,73 @@
-# Finprio— Personalized Budget Prioritization
+# Finprio: Personalized Budget Prioritization
 
-**Team Members:** Kaan, Chinmay, Zender, Elisha
-**Who did what:** see the [team appendix](docs/APPENDIX.md).
-**Category:** FinTech / Personal Finance
+**Team:** Kaan, Chinmay, Zender | **Category:** FinTech / Personal Finance | **Course:** CS 291, Fall 2026
 
-## 1. PROBLEM STATEMENT
+## 1. Problem Statement
 
-Most budgeting apps show users where their money went, but do not help them decide where their money should go next. People with limited income often have to balance everyday spending with savings goals, making it difficult to know how much they can spend while still reaching the things they care about.
+Most budgeting apps show users where their money went, but not what to change to reach a goal. Only 37% of U.S. adults aged 18 to 29 have a three-month emergency fund (Federal Reserve, 2026). Young adults with limited income have to balance everyday spending against savings goals, with no clear answer to "what should I give up, and what should I protect?"
 
-## 2. SOLUTION
+## 2. Solution (MVP)
 
-Finprio is a budgeting app that helps users build a budget around their personal priorities and savings goals. Users connect their bank accounts through Plaid, see how much they spend in each category, and choose which categories matter most to them. Users can then create a savings goal and see when they are expected to reach it based on their spending. The app updates the forecast when the user's spending or priorities change.
+Finprio is a web app that builds a budget around the user's own priorities. Users connect a bank through Plaid, see their spending by category, and rank the categories that matter most. They then set a savings goal. Finprio forecasts when they will reach it and, if the goal is at risk, recommends dollar cuts that start with their lowest-ranked categories. It is built with a Java Spring Boot API, PostgreSQL, and a Next.js/React frontend.
 
-## 3. TARGET MARKET
+## 3. Target Market
 
-Finprio is designed for college students and young adults who have regular income and expenses but want help balancing everyday spending with savings goals. The U.S. market includes millions of consumers who actively manage personal finances and face difficulty building adequate savings.
+College students and young adults with regular income and expenses who want to reach a savings goal (an emergency fund, a trip, a down payment) without giving up what they care about most.
 
-## 4. WHY IT IS VALUABLE
+## 4. Why It Is Valuable
 
-Finprio helps users understand the tradeoff between spending today and reaching their future goals instead of only showing them their past spending. This gives users a simple way to answer questions such as, "How much can I spend and still reach my vacation goal, or how can I get to my vacation goal sooner?"
+Other apps track the past. Finprio answers the question users actually have: "How much can I spend and still reach my goal, and what should I cut first to get there sooner?" Because cuts follow the user's own ranking, the plan is one they are likely to keep.
 
-## 5. HOW YOU WILL MAKE MONEY
+## 5. How We Will Make Money
 
-Finprio will use a freemium subscription model. Basic spending tracking and savings goals will be free, while advanced forecasting, recommendations, and financial planning features will be available through a premium subscription.
+Freemium. Spending tracking, bank sync, and one savings goal are free. A premium subscription unlocks cut lists across all goals and advanced forecasting, priced well below YNAB, Monarch, and Copilot (about $95 to $109 a year).
 
-## 6. MVP FEATURES
+## 6. MVP Features
 
-- **Plaid Account Connection**
-  - Connect bank accounts through Plaid.
-  - Import approximately two months of transaction history.
-  - Automatically organize transactions into spending categories.
+1. **Bank connection and categorization.** Connect a bank through Plaid and import about two months of history. Each purchase is categorized automatically (OpenAI, with a rule-based fallback), and users can correct any category. New transactions sync when the app opens, at most once an hour, or on demand.
+2. **Personalized spending and priorities.** See total and 90-day average spending per category, set a monthly limit for each one, and rank categories by importance.
+3. **Savings goals, forecasts, and cut lists.** Create a goal with a target amount and date. Finprio projects the completion date, flags goals that are at risk, and lists the cuts needed, lowest priority first. Top priorities are only trimmed back to their own limit.
 
-- **Personalized Spending**
-  - Show total and average monthly spending by category.
-  - Allow users to review and correct categories.
-  - Establish an initial picture of the user's spending habits.
-  - Let users assign importance to spending categories.
-  - Store their initial preferences and use them when creating recommendations.
-  - Allow users to change their priorities.
+## 7. Timeline and Division of Work
 
-- **Savings Goals and Forecasting**
-  - Create a goal with a target amount and current savings.
-  - Examples include vacations, emergency funds, or large purchases.
-  - Track progress toward the goal.
-  - Estimate when the user will reach their goal based on current spending and savings.
-  - Show how changes in spending affect the expected goal date.
-  - Update the forecast when spending patterns change.
+| Week | Kaan | Chinmay | Zender |
+|---|---|---|---|
+| 1 | Plaid integration and account connection | Spring Boot project and PostgreSQL schema | Onboarding and account connection UI |
+| 2 | Transaction import, processing, and categorization | Spending, category, and transaction APIs; spending calculations | Spending dashboard, category, and priority UI |
+| 3 | Plaid sandbox testing and data validation | Savings-goal forecasting and priority-based cut lists | Goal creation and forecast UI |
+| 4 | Incremental sync testing and user testing | Integration, automated tests, and forecast updates | Recommendation screens, UI polish, and demo |
 
-## 7. TIMELINE AND DIVISION OF WORK
+## 8. Team Roles and Responsibilities
 
-### Week 1
+- **Kaan: financial data and Plaid.** Builds and tests the Plaid connection, transaction import, and categorization, and runs user testing. *(about 30% of the codebase)*
+- **Chinmay: backend, budgeting, and forecasting.** Builds the data model and REST APIs, spending calculations, goal forecasts, and the priority-based cut list, and owns automated testing. *(about 40%)*
+- **Zender: frontend and user experience.** Builds the onboarding, dashboard, category, goal, and forecast screens, and keeps financial information easy to read. *(about 30%)*
 
-- **Kaan:** Plaid integration and account connection
-- **Elisha:** Transaction categories and spending calculations
-- **Chinmay:** Spring Boot project and PostgreSQL database setup
-- **Zender:** Onboarding and account connection UI
+## 9. Viability: How We Will Prove This Works
 
-### Week 2
+- **User testing.** The three of us use Finprio with Plaid sandbox accounts, then recruit at least three student testers. Each tester completes the full flow: connect a bank, review spending, rank categories, create a goal, and read the forecast and cut list.
+- **Competitive analysis.** YNAB, Monarch, Rocket Money, and Copilot offer bank sync, categorization, and goals. None ranks categories by what the user values or turns an at-risk goal into a ranked cut list.
+- **Market evidence.** 37% of U.S. adults could not cover a $400 emergency expense with cash or its equivalent (Federal Reserve, 2026). Only 46% of Americans have three months of emergency savings (Bankrate, 2025).
+- **Success metrics.** At least 6 users finish the full flow. At least 70% understand their spending breakdown and goal forecast. At least 60% say Finprio is more useful for planning than viewing their spending history. Forecasts update correctly when spending or priorities change.
 
-- **Kaan:** Transaction retrieval and data processing
-- **Elisha:** Category assignment, spending summaries, and priority weights
-- **Chinmay:** Personalized spending and transaction APIs
-- **Zender:** Personalized spending dashboard, category, and priorities UI
+## 10. Scalability: Roadmap to 100K Users
 
-### Week 3
+| Phase | Users | Product | Revenue |
+|---|---|---|---|
+| Now (this semester) | First 50 students | MVP: bank sync, priorities, goals, forecasts, cut lists | Free beta |
+| 6 months | 5,000 | Multiple goals, recurring income and expense detection, better categorization, AI explanations of recommendations | Freemium: cut lists go paid |
+| 12 months | 100,000 | Household budgets, debt payoff planning, advanced forecasting | Premium subscriptions |
 
-- **Kaan:** Plaid testing and financial-data validation
-- **Elisha:** Savings-goal forecasting logic
-- **Chinmay:** Savings-goal and forecasting APIs
-- **Zender:** Savings-goal creation and forecast UI
+**Technical path.** The stateless Spring Boot API scales horizontally behind a load balancer on managed PostgreSQL. Bank syncing and AI categorization move from page-load requests to a background job queue, Plaid webhooks replace polling, and caching serves dashboard totals.
 
-### Week 4
+## 11. Sources and References
 
-- **Kaan:** User testing with student testers and Plaid integration fixes
-- **Elisha:** Forecast updates when spending or priorities change
-- **Chinmay:** Full system integration, backend testing, and concurrent load testing
-- **Zender:** Final UI improvements, recommendation screen, and presentation demo
+1. Federal Reserve Board. *Economic Well-Being of U.S. Households in 2025* (May 2026). https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm
+2. Bankrate. *2025 Emergency Savings Report.* https://www.bankrate.com/banking/savings/emergency-savings-report/
+3. Plaid. *Transactions API.* https://plaid.com/products/transactions/
+4. Competitor pricing and features: YNAB (https://www.ynab.com), Monarch Money (https://www.monarchmoney.com), Copilot Money (https://www.copilot.money), Rocket Money (https://www.rocketmoney.com).
 
-## 8. TEAM ROLES AND RESPONSIBILITIES
+## Running the MVP and Documentation
 
-### Kaan — Financial Data & Plaid Integration
-
-- Build and test the Plaid account and transaction connection.
-- Process and validate financial transaction data.
-- **Estimated share of the codebase: 25%**
-
-### Elisha — Budgeting & Forecasting
-
-- Build category spending calculations and savings forecasts.
-- Build priority weights and their effect on forecasts.
-- **Estimated share of the codebase: 30%**
-
-### Chinmay— Backend Engineering
-
-- Build database models and Spring Boot APIs.
-- Connect Plaid, personalized spending, savings goals, and forecasting features.
-- **Estimated share of the codebase: 25%**
-
-### Zender — Frontend & User Experience
-
-- Build onboarding, personalized spending, savings goal, and forecast screens.
-- Make recommendations and financial information easy to understand.
-- **Estimated share of the codebase: 20%**
-
-## 9. VIABILITY: HOW WE WILL PROVE THIS WORKS
-
-### User Testing Plan 
-
-- Test the MVP by connecting our personal checking accounts during the four-week development period. 
-- Recruit three students from our class or campus as additional testers.
-- Test the full flow: connect accounts, review spending, set priorities, create a savings goal, and view their forecast.
--  Check if the recommendations are understandable and useful.
-- Collect feedback on which features they would use regularly.
-
-### Competitive Analysis
-
-Existing budgeting apps such as Monarch Money, YNAB, Rocket Money, and Copilot provide features such as account aggregation, transaction categorization, budgeting, goals, and spending analysis.
-
-Finprio is different because its MVP connects **spending habits, personal priorities, and savings goals**. Instead of only showing users how they spent their money, Finprio helps them understand how their spending affects when they can reach something they care about.
-
-### Market Research
-
-The Federal Reserve's May 2026 report found that **37% of U.S. adults could not cover a hypothetical $400 emergency expense using cash or its equivalent**, showing the difficulty many households have maintaining financial flexibility. The Federal Reserve also reported that **58% of adults said changes in prices had made their financial situation worse**.
-
-Bankrate's 2025 research found that only **46% of Americans had enough emergency savings to cover three months of expenses**, demonstrating continued difficulty building adequate savings.
-
-### Success Metrics
-
-- **7+ users** complete the MVP (our team of four and three student testers).
-- **70%+** of users understand their spending breakdown.
-- **70%+** of users understand their savings goal forecast.
-- **60%+** of users say Finprio is more useful for planning than simply viewing their spending history.
-- Users successfully create a savings goal and receive a forecast.
-- The forecast successfully updates when spending assumptions change.
-
-## 10. SCALABILITY: ROADMAP FROM MVP TO 100K USERS
-
-### Phase 1 — This Semester
-
-**Target: 10–50 users**
-
-Build the MVP with:
-
-- Plaid account connection
-- Transaction categorization
-- Personalized spending
-- Savings goals and forecasting
-
-The goal is to validate whether users value a budgeting experience based on their priorities and future goals.
-
-### Phase 2 — 6 Months Out
-
-**Target: 5,000 users**
-
-Add:
-
-- Multiple savings goals
-- Improved price forecasting
-- Recurring income and expense detection
-- Better transaction categorization
-- More personalized budget recommendations
-- Automatic priority updates
-- AI explanations for recommendations
-
-### Phase 3 — 12 Months Out
-
-**Target: 100,000 users**
-
-Add:
-
-- Advanced financial forecasting
-- Household budgeting
-- Debt payoff planning
-- Investment and savings planning
-- More personalized financial recommendations
-- Automated financial planning
-
-### Technical Progression
-
-The MVP will use Plaid, a Spring Boot backend API, a PostgreSQL database, and a forecasting service. As the user base grows, the application can add background processing, caching, scalable cloud infrastructure, stronger transaction-processing pipelines, and more advanced forecasting models.
-
-### Revenue Model
-
-**Phase 1:** Free MVP to maximize user testing and adoption.
-
-**Phase 2:** Freemium model with premium forecasting and personalized recommendations.
-
-**Phase 3:** Premium subscriptions with advanced financial planning, household features, and personalized financial tools.
-
-## 11. SOURCES AND REFERENCES
-
-- **Federal Reserve Board — Report on the Economic Well-Being of U.S. Households in 2025 (May 2026)**
-  - https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm
-
-- **Bankrate — 2025 Emergency Savings Report**
-  - https://www.bankrate.com/banking/savings/emergency-savings-report/
-
-- **Plaid — Transactions API**
-  - https://plaid.com/products/transactions/
-
-- **Monarch Money — Personal Finance and Budgeting Features**
-
-- **YNAB — Budgeting and Personal Finance Features**
-
-- **Rocket Money — Budgeting and Financial Management Features**
-
-- **Copilot Money — Personal Finance Features**
-
-## 12. TECH STACK
-
-- **Backend:** Java 21 and Spring Boot (Spring Web, Spring Data JPA, Spring Security)
-- **Database:** PostgreSQL, with Flyway for schema migrations
-- **Bank data:** Plaid, using the official Java client
-- **Frontend:** React and TypeScript
-- **Testing:** JUnit and Testcontainers for the backend, k6 for concurrent load testing
-- **Local development:** Docker Compose
-
-## 13. RESUME BULLETS
-
-To be filled in with measured results at the end of the semester.
-
-- Handled 1,000+ concurrent financial operations at a [x]% success rate and [x] ms p95 latency over [x amount of time].
+- [Setup and demo account](docs/SETUP.md): run the backend and frontend locally. A demo user with sample data is preloaded.
+- [Architecture](docs/ARCHITECTURE.md), [REST API](docs/API.md), [Database](docs/DATABASE.md), [Frontend theme](docs/FRONTEND_THEMING.md)

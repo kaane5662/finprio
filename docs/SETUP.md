@@ -9,9 +9,9 @@ Hibernate automatically maintains tables and foreign keys (`spring.jpa.hibernate
 
 ## 2. Backend (Spring Boot)
 Configure environment variables (see `backend/.env.example`):
-- `DB_URL=jdbc:postgresql://localhost:5432/finprio`
-- `DB_USERNAME=postgres`
-- `DB_PASSWORD=<your_postgres_password>`
+- `FINPRIO_DB_URL=jdbc:postgresql://localhost:5432/finprio`
+- `FINPRIO_DB_USERNAME=postgres`
+- `FINPRIO_DB_PASSWORD=<your_postgres_password>`
 - Optional: `PLAID_CLIENT_ID`, `PLAID_SECRET`, `OPENAI_API_KEY`
 
 Run backend tests (uses H2 PostgreSQL-compatibility mode):
